@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réservation | Majestiq Swiss Limousine</title>
+<meta name="description" content="Réservez votre chauffeur privé de luxe en Suisse et en France. Service Majestiq Swiss Limousine — limousines Mercedes-Benz, chauffeurs multilingues, disponibilité 24h/24.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* =============================================
+   RESET & ROOT
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --noir:       #080808;
+  --charbon:    #111111;
+  --anthracite: #1a1a1a;
+  --surface:    #202020;
+  --or:         #c9a84c;
+  --or-pale:    #e8d49a;
+  --or-sombre:  #8a6c28;
+  --or-glow:    rgba(201,168,76,0.15);
+  --blanc:      #f5f0e8;
+  --gris:       #8a8278;
+  --gris-mid:   #b0a898;
+  --gris-clair: #d4cfc7;
+  --erreur:     #c0392b;
+  --succes:     #27ae60;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--noir);
+  color: var(--blanc);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grain */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* =============================================
+   NAVIGATION
+   ============================================= */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.25rem 4vw;
+  background: rgba(8,8,8,0.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+
+.nav-logo { text-decoration: none; }
+.nav-logo-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 600;
+  color: var(--blanc); letter-spacing: 0.08em;
+  display: block; line-height: 1;
+}
+.nav-logo-sub {
+  font-size: 0.5rem; letter-spacing: 0.35em;
+  text-transform: uppercase; color: var(--or);
+  display: block; margin-top: 0.15rem;
+}
+
+.nav-back {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gris-mid);
+  text-decoration: none; transition: color 0.3s;
+}
+.nav-back:hover { color: var(--or); }
+
+.nav-help {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem; color: var(--gris);
+}
+.nav-help a {
+  color: var(--or); text-decoration: none;
+  font-weight: 500; transition: color 0.2s;
+}
+.nav-help a:hover { color: var(--or-pale); }
+
+/* =============================================
+   LAYOUT
+   ============================================= */
+.page-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  min-height: 100vh;
+  padding-top: 65px;
+}
+
+/* LEFT — FORM */
+.form-side {
+  padding: 4rem 5vw 6rem;
+  overflow-y: auto;
+}
+
+/* RIGHT — SUMMARY */
+.summary-side {
+  background: var(--charbon);
+  border-left: 1px solid rgba(201,168,76,0.1);
+  padding: 4rem 2.5rem 6rem;
+  position: sticky;
+  top: 65px;
+  height: calc(100vh - 65px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =============================================
+   PROGRESS STEPPER
+   ============================================= */
+.stepper {
+  display: flex; align-items: center;
+  gap: 0; margin-bottom: 3.5rem;
+}
+
+.step {
+  display: flex; align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+.step-circle {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 500;
+  color: var(--gris);
+  background: var(--charbon);
+  transition: all 0.4s;
+  position: relative; z-index: 2;
+  flex-shrink: 0;
+}
+
+.step.active .step-circle {
+  border-color: var(--or);
+  background: var(--or);
+  color: var(--noir);
+  box-shadow: 0 0 20px rgba(201,168,76,0.3);
+}
+
+.step.done .step-circle {
+  border-color: var(--or);
+  background: transparent;
+  color: var(--or);
+}
+
+.step-label {
+  font-size: 0.6rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gris);
+  margin-left: 0.6rem;
+  transition: color 0.4s;
+  white-space: nowrap;
+}
+
+.step.active .step-label { color: var(--or-pale); }
+.step.done .step-label { color: var(--gris-mid); }
+
+.step-line {
+  flex: 1; height: 1px;
+  background: rgba(201,168,76,0.1);
+  margin: 0 0.75rem;
+  transition: background 0.4s;
+}
+
+.step.done + .step .step-line,
+.step-line.active { background: rgba(201,168,76,0.4); }
+
+/* =============================================
+   SECTION HEADERS
+   ============================================= */
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 300;
+  color: var(--blanc); margin-bottom: 0.4rem;
+  line-height: 1.2;
+}
+
+.section-title em { font-style: italic; color: var(--or-pale); }
+
+.section-sub {
+  font-size: 0.825rem; color: var(--gris-mid);
+  margin-bottom: 2.5rem; line-height: 1.6;
+}
+
+.eyebrow {
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--or);
+  display: block; margin-bottom: 0.5rem;
+}
+
+.gold-rule {
+  width: 36px; height: 1px;
+  background: var(--or); display: block; margin-bottom: 1.5rem;
+}
+
+/* =============================================
+   STEP PANELS
+   ============================================= */
+.step-panel { display: none; animation: fadeUp 0.4s ease both; }
+.step-panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* =============================================
+   SERVICE CARDS (step 1)
+   ============================================= */
+.service-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem; margin-bottom: 2.5rem;
+}
+
+.service-card {
+  padding: 1.5rem;
+  background: var(--anthracite);
+  border: 1.5px solid rgba(201,168,76,0.12);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+
+.service-card::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: var(--or); transition: width 0.4s;
+}
+
+.service-card:hover { border-color: rgba(201,168,76,0.35); transform: translateY(-2px); }
+.service-card:hover::before { width: 100%; }
+
+.service-card.selected {
+  border-color: var(--or);
+  background: rgba(201,168,76,0.06);
+}
+.service-card.selected::before { width: 100%; }
+
+.sc-icon { font-size: 1.75rem; display: block; margin-bottom: 0.75rem; }
+.sc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem; color: var(--blanc);
+  margin-bottom: 0.35rem;
+}
+.sc-desc { font-size: 0.75rem; color: var(--gris); line-height: 1.5; }
+
+.sc-check {
+  position: absolute; top: 0.75rem; right: 0.75rem;
+  width: 20px; height: 20px;
+  background: var(--or); border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  font-size: 0.65rem; color: var(--noir);
+}
+
+.service-card.selected .sc-check { display: flex; }
+
+/* =============================================
+   VEHICLE CARDS (step 2)
+   ============================================= */
+.vehicle-cards {
+  display: flex; flex-direction: column;
+  gap: 1rem; margin-bottom: 2.5rem;
+}
+
+.vehicle-card {
+  padding: 1.5rem 1.75rem;
+  background: var(--anthracite);
+  border: 1.5px solid rgba(201,168,76,0.12);
+  border-radius: 2px;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  gap: 1.25rem; align-items: center;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.vehicle-card:hover { border-color: rgba(201,168,76,0.35); }
+.vehicle-card.selected {
+  border-color: var(--or);
+  background: rgba(201,168,76,0.05);
+}
+
+.vc-icon {
+  width: 60px; height: 60px;
+  background: rgba(201,168,76,0.06);
+  border-radius: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; border: 1px solid rgba(201,168,76,0.1);
+}
+
+.vc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; color: var(--blanc); margin-bottom: 0.2rem;
+}
+.vc-model { font-size: 0.7rem; color: var(--or); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+.vc-specs { font-size: 0.75rem; color: var(--gris); display: flex; gap: 1rem; flex-wrap: wrap; }
+.vc-spec { display: flex; align-items: center; gap: 0.3rem; }
+
+.vc-price-block { text-align: right; flex-shrink: 0; }
+.vc-from { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gris); }
+.vc-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; color: var(--or); font-weight: 600; line-height: 1;
+}
+.vc-unit { font-size: 0.65rem; color: var(--gris); }
+
+/* =============================================
+   FORM ELEMENTS
+   ============================================= */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+.form-grid.cols-1 { grid-template-columns: 1fr; }
+
+.form-group {
+  display: flex; flex-direction: column;
+  margin-bottom: 0.25rem;
+}
+
+.form-group.span-2 { grid-column: 1 / -1; }
+
+label {
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--or);
+  margin-bottom: 0.5rem; display: block;
+}
+
+input[type=text],
+input[type=email],
+input[type=tel],
+input[type=date],
+input[type=time],
+input[type=number],
+select, textarea {
+  width: 100%;
+  background: var(--anthracite);
+  border: 1.5px solid rgba(201,168,76,0.15);
+  color: var(--blanc);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.875rem; font-weight: 300;
+  padding: 0.875rem 1rem;
+  border-radius: 1px;
+  outline: none;
+  transition: border-color 0.3s, background 0.3s;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--or);
+  background: rgba(201,168,76,0.04);
+}
+
+input::placeholder, textarea::placeholder { color: rgba(138,130,120,0.6); }
+
+select option { background: #1a1a1a; color: var(--blanc); }
+
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+/* Custom select arrow */
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾';
+  position: absolute; right: 1rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--or); pointer-events: none;
+  font-size: 0.75rem;
+}
+.select-wrap select { padding-right: 2rem; }
+
+/* =============================================
+   DATE TIME ROW
+   ============================================= */
+.datetime-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+
+/* =============================================
+   TOGGLE SWITCHES
+   ============================================= */
+.toggle-group {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  background: var(--anthracite);
+  border: 1px solid rgba(201,168,76,0.1);
+  border-radius: 1px; cursor: pointer;
+  margin-bottom: 0.75rem; transition: border-color 0.3s;
+}
+
+.toggle-group:hover { border-color: rgba(201,168,76,0.25); }
+
+.toggle-label { font-size: 0.85rem; color: var(--gris-clair); }
+.toggle-label small { display: block; font-size: 0.72rem; color: var(--gris); margin-top: 0.15rem; }
+
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--surface);
+  border-radius: 12px; position: relative;
+  transition: background 0.3s; flex-shrink: 0;
+  border: 1px solid rgba(201,168,76,0.2);
+}
+
+.toggle.on { background: var(--or-sombre); border-color: var(--or); }
+
+.toggle::after {
+  content: '';
+  width: 18px; height: 18px;
+  background: var(--gris);
+  border-radius: 50%;
+  position: absolute; top: 2px; left: 2px;
+  transition: left 0.3s, background 0.3s;
+}
+
+.toggle.on::after { left: 22px; background: var(--or-pale); }
+
+/* =============================================
+   EXTRAS / OPTIONS (step 3)
+   ============================================= */
+.extras-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem; margin-bottom: 2rem;
+}
+
+.extra-card {
+  padding: 1.1rem 1.25rem;
+  border: 1.5px solid rgba(201,168,76,0.1);
+  border-radius: 1px; cursor: pointer;
+  display: flex; align-items: center; gap: 0.9rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.extra-card:hover { border-color: rgba(201,168,76,0.3); }
+.extra-card.selected {
+  border-color: var(--or);
+  background: rgba(201,168,76,0.05);
+}
+
+.extra-icon { font-size: 1.3rem; flex-shrink: 0; }
+.extra-name { font-size: 0.82rem; color: var(--gris-clair); font-weight: 400; }
+.extra-price { font-size: 0.72rem; color: var(--or); margin-top: 0.1rem; }
+
+/* =============================================
+   CONTACT FORM (step 4)
+   ============================================= */
+.info-block {
+  background: rgba(201,168,76,0.04);
+  border: 1px solid rgba(201,168,76,0.12);
+  border-left: 3px solid var(--or);
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem; border-radius: 0 1px 1px 0;
+}
+
+.info-block p { font-size: 0.8rem; color: var(--gris-mid); line-height: 1.65; }
+.info-block strong { color: var(--or-pale); }
+
+/* =============================================
+   CONFIRMATION (step 5)
+   ============================================= */
+.confirm-center {
+  text-align: center; padding: 3rem 0;
+}
+
+.confirm-icon {
+  width: 80px; height: 80px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; margin: 0 auto 2rem;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+  50% { box-shadow: 0 0 0 16px rgba(201,168,76,0); }
+}
+
+.confirm-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem; color: var(--blanc); margin-bottom: 1rem;
+}
+
+.confirm-sub { font-size: 0.9rem; color: var(--gris-mid); line-height: 1.7; max-width: 420px; margin: 0 auto 2.5rem; }
+
+.confirm-ref {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  padding: 1rem 2rem;
+  background: var(--anthracite);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 1px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem; color: var(--or);
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+}
+
+.contact-options {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  background: var(--or); color: var(--noir);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 1rem 2.5rem; border-radius: 1px;
+  border: none; cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.btn-primary:hover { background: var(--or-pale); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: transparent; color: var(--gris-mid);
+  font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 1rem 1.5rem; border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 1px; cursor: pointer;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.btn-ghost:hover { color: var(--or); border-color: rgba(201,168,76,0.5); }
+
+.btn-wa {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: #25D366; color: #fff;
+  font-size: 0.75rem; font-weight: 500;
+  padding: 0.875rem 1.75rem; border-radius: 1px;
+  text-decoration: none; transition: background 0.3s;
+}
+
+.btn-wa:hover { background: #1db954; }
+
+.form-actions {
+  display: flex; gap: 1rem; align-items: center;
+  margin-top: 2.5rem;
+}
+
+/* =============================================
+   SUMMARY PANEL (right side)
+   ============================================= */
+.summary-header {
+  margin-bottom: 2rem;
+}
+
+.summary-header .eyebrow { margin-bottom: 0.25rem; }
+
+.summary-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; color: var(--blanc);
+}
+
+.summary-divider {
+  width: 100%; height: 1px;
+  background: rgba(201,168,76,0.12); margin: 1.5rem 0;
+}
+
+.summary-row {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; margin-bottom: 1rem;
+}
+
+.sum-key {
+  font-size: 0.65rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gris);
+  flex-shrink: 0; padding-top: 0.1rem;
+}
+
+.sum-val {
+  font-size: 0.875rem; color: var(--gris-clair);
+  text-align: right; max-width: 180px; line-height: 1.4;
+}
+
+.sum-val.gold { color: var(--or); }
+
+.summary-empty {
+  font-size: 0.8rem; color: var(--gris);
+  font-style: italic; line-height: 1.6;
+  margin-top: 1rem;
+}
+
+/* Trust bullets */
+.trust-bullets {
+  margin-top: auto;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(201,168,76,0.08);
+}
+
+.trust-bullet {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 0.75rem; font-size: 0.78rem; color: var(--gris);
+}
+
+.trust-bullet .tb-icon { color: var(--or); font-size: 0.9rem; flex-shrink: 0; }
+
+/* Pricing total */
+.price-total-block {
+  background: rgba(201,168,76,0.06);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 1px; padding: 1.25rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.pt-label {
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gris);
+  margin-bottom: 0.25rem;
+}
+
+.pt-note {
+  font-size: 0.7rem; color: var(--gris);
+  margin-top: 0.35rem; line-height: 1.5;
+}
+
+.pt-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; color: var(--or); font-weight: 600; line-height: 1;
+}
+
+.pt-price span { font-size: 1rem; font-weight: 300; color: var(--gris-mid); }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1024px) {
+  .page-wrapper { grid-template-columns: 1fr; }
+  .summary-side {
+    position: static; height: auto;
+    border-left: none; border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 2.5rem 5vw;
+  }
+  .trust-bullets { margin-top: 2rem; }
+  .service-cards { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .service-cards { grid-template-columns: 1fr; }
+  .vehicle-card { grid-template-columns: 50px 1fr; }
+  .vc-price-block { grid-column: 1 / -1; text-align: left; }
+  .form-grid { grid-template-columns: 1fr; }
+  .datetime-row { grid-template-columns: 1fr; }
+  .extras-grid { grid-template-columns: 1fr; }
+  .form-actions { flex-direction: column; }
+  .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
+}
+
+/* Validation state */
+input.error, select.error { border-color: var(--erreur); }
+.error-msg { font-size: 0.7rem; color: var(--erreur); margin-top: 0.35rem; }
+
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     NAVIGATION
+     ============================================= -->
+<nav>
+  <a href="majestiq-swiss-limousine.html" class="nav-back">
+    ← Retour au site
+  </a>
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-main">Majestiq</span>
+    <span class="nav-logo-sub">Swiss Limousine</span>
+  </a>
+  <div class="nav-help">
+    Besoin d'aide ? <a href="tel:+41XXXXXXXX">+41 XX XXX XX XX</a>
+  </div>
+</nav>
+
+<!-- =============================================
+     PAGE WRAPPER
+     ============================================= -->
+<div class="page-wrapper">
+
+  <!-- LEFT: FORM -->
+  <div class="form-side">
+
+    <!-- STEPPER -->
+    <div class="stepper" id="stepper">
+      <div class="step active" id="st1">
+        <div class="step-circle">1</div>
+        <span class="step-label">Service</span>
+      </div>
+      <div class="step-line" id="line12"></div>
+      <div class="step" id="st2">
+        <div class="step-circle">2</div>
+        <span class="step-label">Véhicule</span>
+      </div>
+      <div class="step-line" id="line23"></div>
+      <div class="step" id="st3">
+        <div class="step-circle">3</div>
+        <span class="step-label">Détails</span>
+      </div>
+      <div class="step-line" id="line34"></div>
+      <div class="step" id="st4">
+        <div class="step-circle">4</div>
+        <span class="step-label">Coordonnées</span>
+      </div>
+      <div class="step-line" id="line45"></div>
+      <div class="step" id="st5">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+
+    <!-- ============================
+         STEP 1 — SERVICE
+         ============================ -->
+    <div class="step-panel active" id="panel1">
+      <span class="eyebrow">Étape 1 sur 4</span>
+      <div class="gold-rule"></div>
+      <h2 class="section-title">Quel <em>service</em> souhaitez-vous ?</h2>
+      <p class="section-sub">Sélectionnez le type de prestation correspondant à votre besoin. Notre équipe personnalisera votre expérience en conséquence.</p>
+
+      <div class="service-cards">
+        <div class="service-card" onclick="selectService(this, 'Transfert Aéroport')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">✈️</span>
+          <div class="sc-name">Transfert Aéroport</div>
+          <div class="sc-desc">Genève-Cointrin, Zürich-Kloten, Paris CDG, Lyon Saint-Exupéry et autres</div>
+        </div>
+        <div class="service-card" onclick="selectService(this, 'Mariage & Cérémonie')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">💍</span>
+          <div class="sc-name">Mariage & Cérémonie</div>
+          <div class="sc-desc">Décoration, champagne, tapis rouge — votre jour d'exception</div>
+        </div>
+        <div class="service-card" onclick="selectService(this, 'Voyage d\'Affaires')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">💼</span>
+          <div class="sc-name">Voyage d'Affaires</div>
+          <div class="sc-desc">Wi-Fi embarqué, confidentialité, ponctualité garantie</div>
+        </div>
+        <div class="service-card" onclick="selectService(this, 'Visite Privée')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">🏔️</span>
+          <div class="sc-name">Visite Privée</div>
+          <div class="sc-desc">Alpes, Léman, vignobles, châteaux — explorez avec un guide</div>
+        </div>
+        <div class="service-card" onclick="selectService(this, 'Événement VIP')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">🎭</span>
+          <div class="sc-name">Événement VIP</div>
+          <div class="sc-desc">Gala, opéra, festival, salon — une entrée digne de l'événement</div>
+        </div>
+        <div class="service-card" onclick="selectService(this, 'Mise à Disposition')">
+          <div class="sc-check">✓</div>
+          <span class="sc-icon">🌟</span>
+          <div class="sc-name">Mise à Disposition</div>
+          <div class="sc-desc">Votre chauffeur privatif pour la demi-journée ou la journée</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" id="next1" onclick="goToStep(2)" disabled>
+          Continuer <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================
+         STEP 2 — VÉHICULE
+         ============================ -->
+    <div class="step-panel" id="panel2">
+      <span class="eyebrow">Étape 2 sur 4</span>
+      <div class="gold-rule"></div>
+      <h2 class="section-title">Votre <em>limousine</em></h2>
+      <p class="section-sub">Chacun de nos véhicules est entretenu à la perfection. Millésime récent, intérieur cuir, équipements premium.</p>
+
+      <div class="vehicle-cards">
+        <div class="vehicle-card" onclick="selectVehicle(this, 'Mercedes-Benz Classe E', 'Executive Sedan', 120)">
+          <div class="vc-icon">🚗</div>
+          <div>
+            <div class="vc-name">Mercedes-Benz Classe E</div>
+            <div class="vc-model">Executive Business Sedan</div>
+            <div class="vc-specs">
+              <span class="vc-spec">👤 1–3 passagers</span>
+              <span class="vc-spec">🧳 3 bagages</span>
+              <span class="vc-spec">📶 Wi-Fi</span>
+            </div>
+          </div>
+          <div class="vc-price-block">
+            <div class="vc-from">À partir de</div>
+            <div class="vc-price">120<span> CHF</span></div>
+            <div class="vc-unit">par trajet</div>
+          </div>
+        </div>
+
+        <div class="vehicle-card" onclick="selectVehicle(this, 'Mercedes-Benz Classe S', 'First Class Limousine', 190)">
+          <div class="vc-icon">⭐</div>
+          <div>
+            <div class="vc-name">Mercedes-Benz Classe S</div>
+            <div class="vc-model">First Class Limousine</div>
+            <div class="vc-specs">
+              <span class="vc-spec">👤 1–3 passagers</span>
+              <span class="vc-spec">🧳 3 bagages</span>
+              <span class="vc-spec">💆 Sièges massants</span>
+              <span class="vc-spec">🌸 Parfumerie</span>
+            </div>
+          </div>
+          <div class="vc-price-block">
+            <div class="vc-from">À partir de</div>
+            <div class="vc-price">190<span> CHF</span></div>
+            <div class="vc-unit">par trajet</div>
+          </div>
+        </div>
+
+        <div class="vehicle-card" onclick="selectVehicle(this, 'Mercedes-Benz Classe V', 'Luxury Van VIP', 160)">
+          <div class="vc-icon">🚐</div>
+          <div>
+            <div class="vc-name">Mercedes-Benz Classe V</div>
+            <div class="vc-model">Luxury Van — Groupes & Familles VIP</div>
+            <div class="vc-specs">
+              <span class="vc-spec">👤 1–7 passagers</span>
+              <span class="vc-spec">🧳 Large capacité</span>
+              <span class="vc-spec">📺 TV embarquée</span>
+            </div>
+          </div>
+          <div class="vc-price-block">
+            <div class="vc-from">À partir de</div>
+            <div class="vc-price">160<span> CHF</span></div>
+            <div class="vc-unit">par trajet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="goToStep(1)">← Retour</button>
+        <button class="btn-primary" id="next2" onclick="goToStep(3)" disabled>
+          Continuer <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================
+         STEP 3 — DÉTAILS DU TRAJET
+         ============================ -->
+    <div class="step-panel" id="panel3">
+      <span class="eyebrow">Étape 3 sur 4</span>
+      <div class="gold-rule"></div>
+      <h2 class="section-title">Les <em>détails</em> de votre trajet</h2>
+      <p class="section-sub">Renseignez les informations de votre déplacement. Plus vous êtes précis, plus nous pouvons préparer votre expérience en amont.</p>
+
+      <div class="form-grid" style="margin-bottom:1.5rem;">
+        <div class="form-group">
+          <label>Date du trajet</label>
+          <input type="date" id="trip-date" onchange="updateSummary()">
+        </div>
+        <div class="form-group">
+          <label>Heure de prise en charge</label>
+          <input type="time" id="trip-time" onchange="updateSummary()">
+        </div>
+        <div class="form-group span-2">
+          <label>Lieu de prise en charge</label>
+          <input type="text" id="pickup" placeholder="Adresse, hôtel, terminal d'aéroport..." onchange="updateSummary()">
+        </div>
+        <div class="form-group span-2">
+          <label>Destination</label>
+          <input type="text" id="dropoff" placeholder="Adresse de destination" onchange="updateSummary()">
+        </div>
+        <div class="form-group">
+          <label>Nombre de passagers</label>
+          <div class="select-wrap">
+            <select id="passengers" onchange="updateSummary()">
+              <option value="">— Sélectionner —</option>
+              <option>1 passager</option>
+              <option>2 passagers</option>
+              <option>3 passagers</option>
+              <option>4 passagers</option>
+              <option>5 passagers</option>
+              <option>6 passagers</option>
+              <option>7 passagers</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bagages</label>
+          <div class="select-wrap">
+            <select id="luggage" onchange="updateSummary()">
+              <option value="">— Sélectionner —</option>
+              <option>Aucun</option>
+              <option>1–2 valises</option>
+              <option>3–4 valises</option>
+              <option>5+ valises</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight info (shown conditionally) -->
+      <div id="flight-section" style="display:none;margin-bottom:1.5rem;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Numéro de vol</label>
+            <input type="text" id="flight-num" placeholder="Ex. : LX 512">
+          </div>
+          <div class="form-group">
+            <label>Aéroport / Gare</label>
+            <div class="select-wrap">
+              <select>
+                <option>Genève GVA</option>
+                <option>Zürich ZRH</option>
+                <option>Bâle BSL</option>
+                <option>Paris CDG</option>
+                <option>Paris ORY</option>
+                <option>Lyon LYS</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div style="margin-bottom:2rem;">
+        <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--or);margin-bottom:1rem;">Options spéciales</p>
+
+        <div class="toggle-group" onclick="toggleOption(this, 'childSeat')">
+          <div class="toggle-label">
+            🪑 Siège enfant
+            <small>Pour enfants de 9 mois à 12 ans</small>
+          </div>
+          <div class="toggle" id="toggle-childSeat"></div>
+        </div>
+
+        <div class="toggle-group" onclick="toggleOption(this, 'nameSign')">
+          <div class="toggle-label">
+            🪧 Panneau d'accueil nominatif
+            <small>Votre nom affiché à l'arrivée</small>
+          </div>
+          <div class="toggle" id="toggle-nameSign"></div>
+        </div>
+
+        <div class="toggle-group" onclick="toggleOption(this, 'meetGreet')">
+          <div class="toggle-label">
+            🤝 Meet & Greet en zone d'arrivée
+            <small>Assistance personnalisée dès la sortie de la douane</small>
+          </div>
+          <div class="toggle" id="toggle-meetGreet"></div>
+        </div>
+      </div>
+
+      <!-- Extras -->
+      <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--or);margin-bottom:1rem;">Extras à bord</p>
+      <div class="extras-grid">
+        <div class="extra-card" onclick="toggleExtra(this, 'Champagne Moët', 45)">
+          <span class="extra-icon">🥂</span>
+          <div>
+            <div class="extra-name">Champagne Moët & Chandon</div>
+            <div class="extra-price">+45 CHF</div>
+          </div>
+        </div>
+        <div class="extra-card" onclick="toggleExtra(this, 'Bouquet floral', 60)">
+          <span class="extra-icon">💐</span>
+          <div>
+            <div class="extra-name">Bouquet floral à bord</div>
+            <div class="extra-price">+60 CHF</div>
+          </div>
+        </div>
+        <div class="extra-card" onclick="toggleExtra(this, 'Presse internationale', 15)">
+          <span class="extra-icon">📰</span>
+          <div>
+            <div class="extra-name">Presse internationale</div>
+            <div class="extra-price">+15 CHF</div>
+          </div>
+        </div>
+        <div class="extra-card" onclick="toggleExtra(this, 'Collation premium', 35)">
+          <span class="extra-icon">🍱</span>
+          <div>
+            <div class="extra-name">Collation premium</div>
+            <div class="extra-price">+35 CHF</div>
+          </div>
+        </div>
+        <div class="extra-card" onclick="toggleExtra(this, 'Eau & rafraîchissements', 0)">
+          <span class="extra-icon">💧</span>
+          <div>
+            <div class="extra-name">Eau & rafraîchissements</div>
+            <div class="extra-price">Offert</div>
+          </div>
+        </div>
+        <div class="extra-card" onclick="toggleExtra(this, 'Décoration mariage', 80)">
+          <span class="extra-icon">🎀</span>
+          <div>
+            <div class="extra-name">Décoration mariage</div>
+            <div class="extra-price">+80 CHF</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group span-2" style="margin-top:1rem;">
+        <label>Instructions spéciales ou demandes particulières</label>
+        <textarea placeholder="Allergie, préférences musicales, température de l'habitacle, instructions d'accès particulières..." id="notes" onchange="updateSummary()"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="goToStep(2)">← Retour</button>
+        <button class="btn-primary" onclick="goToStep(4)">
+          Continuer <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================
+         STEP 4 — COORDONNÉES
+         ============================ -->
+    <div class="step-panel" id="panel4">
+      <span class="eyebrow">Étape 4 sur 4</span>
+      <div class="gold-rule"></div>
+      <h2 class="section-title">Vos <em>coordonnées</em></h2>
+      <p class="section-sub">Ces informations nous permettent de vous envoyer la confirmation et de vous contacter si nécessaire. Vos données sont protégées et ne seront jamais partagées.</p>
+
+      <div class="info-block">
+        <p>📋 Votre demande sera confirmée par notre équipe dans un délai de <strong>2 heures</strong>. Pour les urgences, appelez directement le <strong>+41 XX XXX XX XX</strong> ou écrivez sur WhatsApp.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Titre</label>
+          <div class="select-wrap">
+            <select id="title">
+              <option>M.</option>
+              <option>Mme</option>
+              <option>Dr.</option>
+              <option>Prof.</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:2;">
+          <!-- spacer -->
+        </div>
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input type="text" id="fname" placeholder="Jean" required>
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" id="lname" placeholder="Dupont" required>
+        </div>
+        <div class="form-group span-2">
+          <label>Email *</label>
+          <input type="email" id="email" placeholder="votre@email.com" required>
+        </div>
+        <div class="form-group span-2">
+          <label>Téléphone (avec indicatif pays) *</label>
+          <input type="tel" id="phone" placeholder="+41 79 XXX XX XX" required>
+        </div>
+        <div class="form-group span-2">
+          <label>Entreprise (optionnel)</label>
+          <input type="text" id="company" placeholder="Nom de votre société">
+        </div>
+        <div class="form-group span-2">
+          <label>Langue de communication préférée</label>
+          <div class="select-wrap">
+            <select id="lang">
+              <option>Français</option>
+              <option>English</option>
+              <option>Deutsch</option>
+              <option>العربية</option>
+              <option>Italiano</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div style="margin-top:2rem;">
+        <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--or);margin-bottom:1rem;">Mode de règlement préféré</p>
+        <div class="form-grid">
+          <div class="service-card" onclick="selectPayment(this, 'Carte bancaire')" style="padding:1rem 1.25rem;">
+            <div class="sc-check">✓</div>
+            <span class="sc-icon" style="font-size:1.25rem;margin-bottom:0.4rem;">💳</span>
+            <div class="sc-name" style="font-size:0.9rem;">Carte bancaire</div>
+          </div>
+          <div class="service-card" onclick="selectPayment(this, 'Virement bancaire')" style="padding:1rem 1.25rem;">
+            <div class="sc-check">✓</div>
+            <span class="sc-icon" style="font-size:1.25rem;margin-bottom:0.4rem;">🏦</span>
+            <div class="sc-name" style="font-size:0.9rem;">Virement bancaire</div>
+          </div>
+          <div class="service-card" onclick="selectPayment(this, 'Espèces en voiture')" style="padding:1rem 1.25rem;">
+            <div class="sc-check">✓</div>
+            <span class="sc-icon" style="font-size:1.25rem;margin-bottom:0.4rem;">💵</span>
+            <div class="sc-name" style="font-size:0.9rem;">Espèces à bord</div>
+          </div>
+          <div class="service-card" onclick="selectPayment(this, 'Compte mensuel (entreprise)')" style="padding:1rem 1.25rem;">
+            <div class="sc-check">✓</div>
+            <span class="sc-icon" style="font-size:1.25rem;margin-bottom:0.4rem;">📂</span>
+            <div class="sc-name" style="font-size:0.9rem;">Compte mensuel</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CGV -->
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-top:2rem;padding:1.25rem;background:var(--anthracite);border:1px solid rgba(201,168,76,0.1);border-radius:1px;">
+        <input type="checkbox" id="cgv" style="width:18px;height:18px;margin-top:2px;accent-color:var(--or);flex-shrink:0;">
+        <label for="cgv" style="font-size:0.8rem;color:var(--gris-mid);text-transform:none;letter-spacing:0;font-weight:300;line-height:1.6;cursor:pointer;">
+          J'accepte les <a href="#" style="color:var(--or);text-decoration:none;">Conditions Générales de Vente</a> et la 
+          <a href="#" style="color:var(--or);text-decoration:none;">Politique de Confidentialité</a> de Majestiq Swiss Limousine. 
+          Je comprends que ma réservation sera confirmée par écrit après validation.
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="goToStep(3)">← Retour</button>
+        <button class="btn-primary" onclick="submitBooking()">
+          ✦ Envoyer ma demande
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================
+         STEP 5 — CONFIRMATION
+         ============================ -->
+    <div class="step-panel" id="panel5">
+      <div class="confirm-center">
+        <div class="confirm-icon">✦</div>
+        <h2 class="confirm-title">Demande <em>envoyée</em></h2>
+        <p class="confirm-sub">
+          Votre demande de réservation a été transmise à notre équipe. 
+          Nous vous confirmons votre trajet par email et par téléphone 
+          dans les <strong style="color:var(--or-pale);">2 heures</strong> qui suivent.
+        </p>
+
+        <div class="confirm-ref" id="confirm-ref">
+          ✦ &nbsp; Réf. MSL-<span id="ref-num"></span>
+        </div>
+
+        <p style="font-size:0.8rem;color:var(--gris);margin-bottom:2rem;">
+          Un email récapitulatif vous sera envoyé sous peu.<br>
+          Conservez cette référence pour tout suivi.
+        </p>
+
+        <div class="contact-options">
+          <a href="tel:+41XXXXXXXX" class="btn-ghost" style="text-decoration:none;">📞 Appeler le dispatch</a>
+          <a href="https://wa.me/41XXXXXXXX" class="btn-wa">💬 Confirmer sur WhatsApp</a>
+        </div>
+
+        <div style="margin-top:3rem;padding:1.5rem;background:var(--anthracite);border:1px solid rgba(201,168,76,0.12);border-radius:1px;text-align:left;">
+          <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--or);margin-bottom:0.75rem;">Prochaines étapes</p>
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <div style="font-size:0.82rem;color:var(--gris-mid);display:flex;gap:0.75rem;">
+              <span style="color:var(--or);">①</span> Notre équipe vérifie la disponibilité et confirme votre réservation
+            </div>
+            <div style="font-size:0.82rem;color:var(--gris-mid);display:flex;gap:0.75rem;">
+              <span style="color:var(--or);">②</span> Vous recevez un email de confirmation avec les détails du chauffeur
+            </div>
+            <div style="font-size:0.82rem;color:var(--gris-mid);display:flex;gap:0.75rem;">
+              <span style="color:var(--or);">③</span> 30 min avant votre trajet, votre chauffeur vous contacte directement
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- /form-side -->
+
+  <!-- RIGHT: SUMMARY -->
+  <div class="summary-side">
+
+    <div class="summary-header">
+      <span class="eyebrow">Récapitulatif</span>
+      <div class="summary-title">Votre réservation</div>
+    </div>
+
+    <div id="sum-service-row" style="display:none;">
+      <div class="summary-row">
+        <span class="sum-key">Service</span>
+        <span class="sum-val gold" id="sum-service">—</span>
+      </div>
+    </div>
+
+    <div id="sum-vehicle-row" style="display:none;">
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="sum-key">Véhicule</span>
+        <span class="sum-val" id="sum-vehicle">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Catégorie</span>
+        <span class="sum-val" id="sum-category">—</span>
+      </div>
+    </div>
+
+    <div id="sum-trip-row" style="display:none;">
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="sum-key">Date</span>
+        <span class="sum-val" id="sum-date">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Heure</span>
+        <span class="sum-val" id="sum-time">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Départ</span>
+        <span class="sum-val" id="sum-pickup">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Arrivée</span>
+        <span class="sum-val" id="sum-dropoff">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="sum-key">Passagers</span>
+        <span class="sum-val" id="sum-pax">—</span>
+      </div>
+    </div>
+
+    <div id="sum-extras-row" style="display:none;">
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="sum-key">Extras</span>
+        <span class="sum-val" id="sum-extras">—</span>
+      </div>
+    </div>
+
+    <p class="summary-empty" id="sum-empty">Complétez les étapes ci-contre pour voir votre récapitulatif apparaître ici.</p>
+
+    <!-- Price -->
+    <div id="price-block" style="display:none;">
+      <div class="summary-divider"></div>
+      <div class="price-total-block">
+        <div class="pt-label">Estimation indicative</div>
+        <div class="pt-price" id="sum-price">— <span>CHF</span></div>
+        <div class="pt-note">Devis définitif envoyé par email après confirmation. Prix hors extras, TVA incluse selon législation applicable.</div>
+      </div>
+    </div>
+
+    <!-- Trust -->
+    <div class="trust-bullets">
+      <div class="trust-bullet">
+        <span class="tb-icon">✓</span>
+        Confirmation sous 2 heures
+      </div>
+      <div class="trust-bullet">
+        <span class="tb-icon">✓</span>
+        Annulation gratuite 24h avant
+      </div>
+      <div class="trust-bullet">
+        <span class="tb-icon">✓</span>
+        Chauffeurs certifiés & assurés
+      </div>
+      <div class="trust-bullet">
+        <span class="tb-icon">✓</span>
+        Paiement sécurisé multiple
+      </div>
+      <div class="trust-bullet">
+        <span class="tb-icon">✓</span>
+        Confidentialité garantie
+      </div>
+      <div class="trust-bullet">
+        <span class="tb-icon">📞</span>
+        Support 24h/24 · +41 XX XXX XX XX
+      </div>
+    </div>
+
+  </div>
+  <!-- /summary-side -->
+
+</div>
+<!-- /page-wrapper -->
+
+<!-- =============================================
+     SCRIPT
+     ============================================= -->
+<script>
+
+// State
+let currentStep = 1;
+let booking = {
+  service: null,
+  vehicle: null,
+  vehiclePrice: 0,
+  category: null,
+  extras: [],
+  extrasTotal: 0,
+  options: { childSeat: false, nameSign: false, meetGreet: false }
+};
+
+// ---- Step navigation ----
+function goToStep(step) {
+  if (step === currentStep) return;
+
+  // Deactivate current
+  document.getElementById('panel' + currentStep).classList.remove('active');
+  document.getElementById('st' + currentStep).classList.remove('active');
+  document.getElementById('st' + currentStep).classList.add('done');
+
+  // Going back
+  if (step < currentStep) {
+    document.getElementById('st' + currentStep).classList.remove('done');
+    document.getElementById('st' + step).classList.remove('done');
+    document.getElementById('st' + step).classList.add('active');
+  }
+
+  currentStep = step;
+  document.getElementById('panel' + step).classList.add('active');
+  document.getElementById('st' + step).classList.remove('done');
+  document.getElementById('st' + step).classList.add('active');
+
+  // Update line colours
+  for (let i = 1; i <= 4; i++) {
+    const line = document.getElementById('line' + i + (i+1));
+    if (line) line.classList.toggle('active', i < currentStep);
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateSummary();
+}
+
+// ---- Service selection ----
+function selectService(el, name) {
+  document.querySelectorAll('.service-card[onclick^="selectService"]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  booking.service = name;
+  document.getElementById('next1').disabled = false;
+
+  // Show flight section for airport transfers
+  const fs = document.getElementById('flight-section');
+  if (fs) fs.style.display = name === 'Transfert Aéroport' ? 'block' : 'none';
+
+  updateSummary();
+}
+
+// ---- Vehicle selection ----
+function selectVehicle(el, name, category, price) {
+  document.querySelectorAll('.vehicle-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  booking.vehicle = name;
+  booking.category = category;
+  booking.vehiclePrice = price;
+  document.getElementById('next2').disabled = false;
+  updateSummary();
+}
+
+// ---- Payment selection ----
+function selectPayment(el, name) {
+  document.querySelectorAll('.service-card[onclick^="selectPayment"]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  booking.payment = name;
+}
+
+// ---- Toggle option ----
+function toggleOption(wrapper, key) {
+  booking.options[key] = !booking.options[key];
+  const toggle = document.getElementById('toggle-' + key);
+  toggle.classList.toggle('on', booking.options[key]);
+}
+
+// ---- Toggle extras ----
+function toggleExtra(el, name, price) {
+  el.classList.toggle('selected');
+  const idx = booking.extras.findIndex(e => e.name === name);
+  if (idx === -1) {
+    booking.extras.push({ name, price });
+  } else {
+    booking.extras.splice(idx, 1);
+  }
+  booking.extrasTotal = booking.extras.reduce((s, e) => s + e.price, 0);
+  updateSummary();
+}
+
+// ---- Summary update ----
+function updateSummary() {
+  let hasAny = false;
+
+  // Service
+  const svcRow = document.getElementById('sum-service-row');
+  if (booking.service) {
+    svcRow.style.display = 'block';
+    document.getElementById('sum-service').textContent = booking.service;
+    hasAny = true;
+  } else { svcRow.style.display = 'none'; }
+
+  // Vehicle
+  const vRow = document.getElementById('sum-vehicle-row');
+  if (booking.vehicle) {
+    vRow.style.display = 'block';
+    document.getElementById('sum-vehicle').textContent = booking.vehicle;
+    document.getElementById('sum-category').textContent = booking.category;
+    hasAny = true;
+  } else { vRow.style.display = 'none'; }
+
+  // Trip details
+  const tripRow = document.getElementById('sum-trip-row');
+  const date = document.getElementById('trip-date')?.value;
+  const time = document.getElementById('trip-time')?.value;
+  const pickup = document.getElementById('pickup')?.value;
+  const dropoff = document.getElementById('dropoff')?.value;
+  const pax = document.getElementById('passengers')?.value;
+
+  if (date || time || pickup || dropoff || pax) {
+    tripRow.style.display = 'block';
+    if (date) {
+      const d = new Date(date);
+      document.getElementById('sum-date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    document.getElementById('sum-time').textContent = time || '—';
+    document.getElementById('sum-pickup').textContent = pickup || '—';
+    document.getElementById('sum-dropoff').textContent = dropoff || '—';
+    document.getElementById('sum-pax').textContent = pax || '—';
+    hasAny = true;
+  } else { tripRow.style.display = 'none'; }
+
+  // Extras
+  const extRow = document.getElementById('sum-extras-row');
+  if (booking.extras.length > 0) {
+    extRow.style.display = 'block';
+    document.getElementById('sum-extras').textContent = booking.extras.map(e => e.name).join(', ');
+    hasAny = true;
+  } else { extRow.style.display = 'none'; }
+
+  // Price estimate
+  const pb = document.getElementById('price-block');
+  if (booking.vehiclePrice > 0) {
+    pb.style.display = 'block';
+    const total = booking.vehiclePrice + booking.extrasTotal;
+    document.getElementById('sum-price').innerHTML = total + ' <span>CHF</span>';
+    hasAny = true;
+  } else { pb.style.display = 'none'; }
+
+  document.getElementById('sum-empty').style.display = hasAny ? 'none' : 'block';
+}
+
+// ---- Submit ----
+function submitBooking() {
+  const fname = document.getElementById('fname')?.value.trim();
+  const lname = document.getElementById('lname')?.value.trim();
+  const email = document.getElementById('email')?.value.trim();
+  const phone = document.getElementById('phone')?.value.trim();
+  const cgv = document.getElementById('cgv')?.checked;
+
+  if (!fname || !lname) { alert('Veuillez indiquer votre nom et prénom.'); return; }
+  if (!email || !email.includes('@')) { alert('Veuillez entrer une adresse email valide.'); return; }
+  if (!phone) { alert('Veuillez indiquer un numéro de téléphone.'); return; }
+  if (!cgv) { alert('Veuillez accepter les conditions générales pour continuer.'); return; }
+
+  // Generate reference
+  const ref = Math.floor(10000 + Math.random() * 90000);
+  document.getElementById('ref-num').textContent = ref;
+
+  // Go to confirmation
+  document.getElementById('panel' + currentStep).classList.remove('active');
+  document.getElementById('st' + currentStep).classList.remove('active');
+  document.getElementById('st' + currentStep).classList.add('done');
+
+  currentStep = 5;
+  document.getElementById('panel5').classList.add('active');
+  document.getElementById('st5').classList.add('active');
+
+  // Mark all lines active
+  ['line12','line23','line34','line45'].forEach(id => {
+    const l = document.getElementById(id);
+    if (l) l.classList.add('active');
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+</script>
+</body>
+</html>
